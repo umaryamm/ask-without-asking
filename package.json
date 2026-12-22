@@ -1,0 +1,22 @@
+{
+  "name": "ask-without-asking",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ask Without Asking — a low-pressure help finder for NUST SEECS students (HCI semester project).",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server",
+    "lint": "npm run lint -w server && npm run lint -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "test": "npm run test -w server && npm run test -w client",
+    "test:e2e": "node e2e/journeys.mjs",
+    "sus": "npm run sus -w server --"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": { "node": ">=20" }
+}

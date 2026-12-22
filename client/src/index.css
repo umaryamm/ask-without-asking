@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Ask Without Asking — design tokens
+   Warm paper neutrals, deep muted indigo, restrained lavender accent.
+   All text/background pairs below meet WCAG 2.2 AA (4.5:1) or better.
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutrals */
+  --color-paper: #faf8f4;
+  --color-paper-deep: #f3f0ea;
+  --color-surface: #ffffff;
+  --color-line: #e8e3d9;
+  --color-line-strong: #d3ccbe;
+  --color-ink: #161b33;         /* 16.8:1 on paper */
+  --color-ink-muted: #474d68;   /* 8.2:1 on paper */
+  --color-ink-subtle: #5f6580;  /* 5.6:1 on paper */
+
+  /* Primary — deep muted indigo */
+  --color-primary-50: #f3f4fb;
+  --color-primary-100: #e6e8f5;
+  --color-primary-200: #c9cdea;
+  --color-primary-500: #4a56a6;
+  --color-primary-600: #36428c;
+  --color-primary-700: #283371;
+  --color-primary-800: #1e2756;
+  --color-primary-900: #141a3c;
+
+  /* Accent — restrained lavender */
+  --color-lavender-50: #f6f4fd;
+  --color-lavender-100: #eeeafb;
+  --color-lavender-200: #ddd6f6;
+  --color-lavender-300: #c3b8ee;
+  --color-lavender-400: #a79be6;
+  --color-lavender-700: #5a4cb0; /* 6.4:1 on white */
+
+  /* Feedback */
+  --color-success-50: #ecf5ef;
+  --color-success-700: #2a6446;
+  --color-warning-50: #fbf4e6;
+  --color-warning-700: #7d5210;
+  --color-danger-50: #fbeeee;
+  --color-danger-700: #9d3434;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+
+  /* Elevation — soft, low-contrast shadows */
+  --shadow-xs: 0 1px 2px rgb(22 27 51 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(22 27 51 / 0.04), 0 2px 8px rgb(22 27 51 / 0.05);
+  --shadow-md: 0 2px 4px rgb(22 27 51 / 0.04), 0 8px 24px rgb(22 27 51 / 0.07);
+  --shadow-lg: 0 4px 8px rgb(22 27 51 / 0.04), 0 18px 48px rgb(22 27 51 / 0.10);
+
+  /* Motion */
+  --ease-calm: cubic-bezier(0.22, 0.8, 0.36, 1);
+
+  --animate-fade-up: fade-up 360ms var(--ease-calm) both;
+  --animate-fade-in: fade-in 240ms ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  /* "Larger text" preference — every size is rem-based, so the whole UI scales. */
+  html[data-text-size='large'] {
+    font-size: 112.5%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-ink;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+
+  ::selection { background: var(--color-lavender-200); color: var(--color-ink); }
+
+  /* Visible, consistent focus indicator (WCAG 2.4.7 / 2.4.11) */
+  :focus-visible {
+    outline: 3px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  [data-focus-ring='inset']:focus-visible { outline-offset: -3px; }
+
+  /* Respect reduced-motion preferences everywhere */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  html[data-reduce-motion='true'] *, html[data-reduce-motion='true'] *::before, html[data-reduce-motion='true'] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .container-narrow {
+    @apply mx-auto w-full max-w-3xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply font-sans text-xs font-semibold tracking-[0.14em] text-lavender-700 uppercase;
+  }
+  .text-balance { text-wrap: balance; }
+}
