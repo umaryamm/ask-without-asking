@@ -7,7 +7,7 @@ import { useReferenceData } from '../lib/ReferenceData';
 
 const DATA_ROWS: { what: string; why: string; stored: string; access: string; sent: string }[] = [
   {
-    what: 'Category, course and the type of issue you pick',
+    what: 'Category, course, type of issue and kind of help you pick',
     why: 'To suggest the right contact',
     stored: 'Kept in this browser tab until you close it or press “Start over”',
     access: 'Only you',
@@ -19,6 +19,13 @@ const DATA_ROWS: { what: string; why: string; stored: string; access: string; se
     stored: 'In this browser tab only',
     access: 'Only you',
     sent: 'Never',
+  },
+  {
+    what: 'Words you search for in the directory',
+    why: 'To find matching contacts',
+    stored: 'In the page address, so a refresh keeps your search',
+    access: 'Only you, unless you share the link',
+    sent: 'Sent to our directory server to find matches — not saved by the app',
   },
   {
     what: 'Your name and class (optional sign-off)',
@@ -93,7 +100,7 @@ export function AboutPage() {
           <ul className="grid gap-3 sm:grid-cols-3">
             {[
               ['No account needed', 'No sign-in, CMS ID, phone number or email is required.'],
-              ['Your words stay here', 'What you type is used only in your browser to write your message.'],
+              ['Your words stay here', 'Your description, name and message are used only in your browser.'],
               ['Nothing is sent for you', 'You copy the message or open your own email app and press send.'],
             ].map(([t, d]) => (
               <li key={t} className="rounded-xl border border-line bg-surface p-4">
@@ -103,7 +110,29 @@ export function AboutPage() {
             ))}
           </ul>
 
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          {/* Small screens: one card per row, so “Sent anywhere?” is never hidden off-screen. */}
+          <ul className="space-y-3 md:hidden">
+            {DATA_ROWS.map((r) => (
+              <li key={r.what} className="rounded-xl border border-line bg-surface p-4 text-sm">
+                <p className="font-semibold text-ink">{r.what}</p>
+                <dl className="mt-3 space-y-2">
+                  {[
+                    ['Sent anywhere?', r.sent],
+                    ['Who can see it', r.access],
+                    ['Where it is kept', r.stored],
+                    ['Why', r.why],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="font-medium text-ink">{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface md:block">
             <table className="w-full min-w-[44rem] text-left text-sm">
               <caption className="sr-only">What information the app uses, why, where it is kept, who can see it, and whether it is sent anywhere</caption>
               <thead className="bg-paper-deep/70 text-ink">
@@ -127,9 +156,9 @@ export function AboutPage() {
             </table>
           </div>
           <p>
-            Fonts are bundled with the app, so no third-party font or analytics services are contacted. Server logs record only
-            the address of each request (for example <code className="rounded bg-paper-deep px-1">/api/categories</code>), never
-            what you typed.
+            Fonts are bundled with the app, so no third-party font or analytics services are contacted. The app’s own logs
+            record only the path of each request (for example <code className="rounded bg-paper-deep px-1">/api/categories</code>),
+            never your answers or message.
           </p>
           <p>
             <strong className="text-ink">Optional anonymous usage logging.</strong>{' '}

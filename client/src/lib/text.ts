@@ -37,6 +37,14 @@ export function formatDate(iso: string | undefined): string {
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
+/** "8 January 2027": unambiguous, whatever order the browser's date field uses. */
+export function formatDateLong(iso: string | undefined): string {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 /** Finds [placeholders] the student still needs to fill in. */
 export function findPlaceholders(text: string): string[] {
   return [...new Set(text.match(/\[[^\]\n]{2,40}\]/g) ?? [])];

@@ -39,6 +39,8 @@ export function RequestPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<null | { kind: 'regenerate' | 'length' | 'reset'; length?: MessageLength }>(null);
   const [shareUsage, setShareUsage] = useState(false);
+  const [confirmGaps, setConfirmGaps] = useState(false);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [copyFailed, setCopyFailed] = useState(false);
   const clearToast = useCallback(() => setToast(null), []);
   const logged = useRef(false);
@@ -239,6 +241,7 @@ export function RequestPage() {
                   )}
                 </div>
                 <textarea
+                  ref={bodyRef}
                   id="body"
                   value={body}
                   onChange={(e) => onEdit({ body: e.target.value })}
@@ -328,7 +331,7 @@ export function RequestPage() {
               )}
 
               <div className="mt-5 space-y-2.5">
-                <Button size="lg" className="w-full" icon={<Copy className="size-5" aria-hidden />} onClick={() => copy('message')}>
+                <Button size="lg" className="w-full" icon={<Copy className="size-5" aria-hidden />} onClick={() => (placeholders.length > 0 ? setConfirmGaps(true) : copy('message'))}>
                   Copy message
                 </Button>
                 <a
@@ -387,6 +390,24 @@ export function RequestPage() {
       )}
 
       <Toast message={toast} onDone={clearToast} />
+
+      <ConfirmDialog
+        open={confirmGaps}
+        title={`Copy with ${placeholders.length} ${placeholders.length === 1 ? 'gap' : 'gaps'} left?`}
+        cancelLabel="Fill in the gaps"
+        confirmLabel="Copy anyway"
+        onCancel={() => {
+          setConfirmGaps(false);
+          // After the dialog closes, go to where the gap can be filled.
+          requestAnimationFrame(() => (edited ? bodyRef : nameRef).current?.focus());
+        }}
+        onConfirm={() => {
+          setConfirmGaps(false);
+          void copy('message');
+        }}
+      >
+        Your message still contains {placeholders.join(' and ')}.
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={confirm !== null}

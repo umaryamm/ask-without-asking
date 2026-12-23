@@ -16,6 +16,8 @@ export const categories: HelpCategory[] = [
       'assignment', 'homework', 'project', 'concept', 'understand', 'lecture', 'lectures', 'topic',
       'deadline', 'extension', 'submit', 'submission', 'instructions', 'rubric', 'problem set',
       'code', 'coding', 'slides', 'course', 'tutorial', 'feedback', 'plagiarism', 'group project',
+      // Roman Urdu
+      'parhai', 'padhai', 'kaam jama', 'mohlat',
     ],
     issueTypes: [
       { value: 'understanding-concept', label: 'Understanding a concept or topic', phrase: 'understanding course material' },
@@ -37,6 +39,8 @@ export const categories: HelpCategory[] = [
       'attendance', 'absent', 'absence', 'present', 'marked absent', 'shortage', 'medical', 'leave',
       'sick', 'missed class', 'missed classes', 'section', 'warning', 'probation', 'gpa', 'cgpa',
       'academic standing', 'clash', 'emergency',
+      // Roman Urdu
+      'hazri', 'haazri', 'haziri', 'ghair hazir', 'gair hazir', 'chutti', 'chhutti', 'bimar', 'beemar',
     ],
     issueTypes: [
       { value: 'attendance-record', label: 'My attendance record looks wrong', phrase: 'an attendance record' },
@@ -58,6 +62,8 @@ export const categories: HelpCategory[] = [
       'lab', 'labs', 'laboratory', 'experiment', 'equipment', 'oscilloscope', 'breadboard', 'multimeter',
       'simulation', 'proteus', 'matlab', 'multisim', 'lab manual', 'lab report', 'instrument', 'kit',
       'circuit', 'sensor', 'arduino', 'fpga', 'workstation', 'lab engineer', 'lab task',
+      // Roman Urdu
+      'tajurba', 'tajruba', 'machine kharab',
     ],
     issueTypes: [
       { value: 'equipment', label: 'Equipment or hardware', phrase: 'laboratory equipment' },
@@ -79,6 +85,8 @@ export const categories: HelpCategory[] = [
       'wifi', 'wi-fi', 'internet', 'password', 'login', 'log in', 'portal', 'account', 'lms', 'email',
       'outlook', 'software', 'license', 'licence', 'install', 'error', 'crash', 'network', 'vpn', 'cms',
       'reset', 'locked out', 'not loading', 'website',
+      // Roman Urdu
+      'net nahi', 'khul nahi', 'nahi khul',
     ],
     issueTypes: [
       { value: 'portal-access', label: 'Student portal or account access', phrase: 'student portal access' },
@@ -100,6 +108,8 @@ export const categories: HelpCategory[] = [
       'registration', 'register', 'add drop', 'add/drop', 'drop course', 'transcript', 'certificate',
       'letter', 'document', 'documents', 'fee', 'fees', 'challan', 'scholarship', 'timetable', 'id card',
       'card', 'verification', 'degree', 'admission', 'bonafide', 'form', 'office',
+      // Roman Urdu
+      'dakhla', 'daakhla', 'darkhwast', 'darkhast', 'raseed', 'wazifa', 'dastavez',
     ],
     issueTypes: [
       { value: 'registration', label: 'Course registration or add/drop', phrase: 'course registration' },
@@ -121,6 +131,8 @@ export const categories: HelpCategory[] = [
       'exam', 'exams', 'midterm', 'mid term', 'final', 'finals', 'quiz', 'paper', 'recheck', 'rechecking',
       'result', 'sessional', 'datesheet', 'date sheet', 'invigilator', 'retake', 'missed exam', 'marks',
       'grade', 'accommodation', 'extra time',
+      // Roman Urdu
+      'imtihan', 'imtehan', 'parcha', 'natija', 'nateeja', 'number kam', 'numbers kam',
     ],
     issueTypes: [
       { value: 'exam-schedule', label: 'Exam dates or a schedule clash', phrase: 'an exam schedule' },
@@ -142,6 +154,8 @@ export const categories: HelpCategory[] = [
       'stress', 'stressed', 'anxious', 'anxiety', 'overwhelmed', 'counselling', 'counseling', 'hostel',
       'mess', 'transport', 'wellbeing', 'well-being', 'mental', 'personal', 'family', 'homesick', 'advice',
       'guidance', 'club', 'society', 'accommodation', 'lonely', 'struggling', 'facility', 'facilities',
+      // Roman Urdu
+      'pareshan', 'pareshani', 'udaas', 'akela', 'akeli', 'tanhai', 'zehni', 'mashwara',
     ],
     issueTypes: [
       { value: 'wellbeing', label: 'Stress, wellbeing or a personal difficulty', phrase: 'wellbeing' },

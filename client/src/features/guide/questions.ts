@@ -54,6 +54,21 @@ export const STEPS: StepMeta[] = [
   { id: 'review', title: 'Review your answers', short: 'Review', intro: 'Check everything looks right. You can change any answer.' },
 ];
 
+/** Step 1 names the topic, so it never repeats the category page's title. */
+const FIRST_STEP_TITLES: Record<CategorySlug, string> = {
+  coursework: 'Which course is it about?',
+  attendance: 'What is the attendance issue?',
+  lab: 'Which lab is it about?',
+  technical: 'What is not working?',
+  admin: 'What do you need to arrange?',
+  exams: 'Which exam issue is it?',
+  general: 'What kind of support do you need?',
+  'not-sure': 'Tell us the basics',
+};
+
+export const stepTitle = (step: number, slug?: CategorySlug) =>
+  step === 0 && slug ? FIRST_STEP_TITLES[slug] ?? STEPS[0].title : STEPS[step].title;
+
 const is = (id: string, ...values: string[]) => (a: Answers) => values.includes(String(a[id] ?? ''));
 const isNot = (id: string, ...values: string[]) => (a: Answers) => !values.includes(String(a[id] ?? ''));
 

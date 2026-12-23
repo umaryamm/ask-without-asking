@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import type { FieldErrors, UseFormRegister, UseFormWatch } from 'react-hook-form';
 import { describedBy, Field, inputClasses } from '../../components/ui/Field';
 import { cn } from '../../lib/cn';
+import { formatDateLong } from '../../lib/text';
 import type { Course, HelpCategory } from '../../lib/types';
 import type { Answers, Option, Question } from './questions';
 
@@ -151,12 +152,17 @@ export function QuestionField({ question: q, register, watch, errors, category, 
       );
     }
 
-    case 'date':
+    case 'date': {
+      const chosen = formatDateLong(watch(q.id) as string | undefined);
       return (
         <Field id={id} label={q.label} hint={q.hint} error={error} required={q.required}>
           <input id={id} type="date" {...register(q.id)} {...aria} className={cn(inputClasses(!!error), 'sm:max-w-xs')} />
+          <p className="mt-2 text-sm font-medium text-ink" aria-live="polite">
+            {chosen && `You chose ${chosen}`}
+          </p>
         </Field>
       );
+    }
 
     case 'text':
     default:

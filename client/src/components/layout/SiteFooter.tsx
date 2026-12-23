@@ -34,7 +34,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="container-page py-5 text-xs text-ink-subtle">
-          Nothing you type is sent to anyone. Messages are only prepared here — you always send them yourself.
+          Your description, name and message are never sent by this app. Messages are only prepared here — you always send them yourself.
         </p>
       </div>
     </footer>

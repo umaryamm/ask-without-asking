@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, Lock, RotateCcw, SearchX, UserRoundSearch } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FilePenLine, Lock, RotateCcw, SearchX, UserRoundSearch } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ import { useAnnounce } from '../components/ui/LiveRegion';
 import { Skeleton } from '../components/ui/Spinner';
 import { useGuide } from '../features/guide/GuideContext';
 import { QuestionField } from '../features/guide/QuestionField';
-import { STEPS, questionsFor, visibleQuestions, type Answers, type StepId } from '../features/guide/questions';
+import { STEPS, courseCodeOf, questionsFor, stepTitle, visibleQuestions, type Answers, type StepId } from '../features/guide/questions';
 import { ReviewStep } from '../features/guide/ReviewStep';
 import { buildStepSchema, firstIncompleteStep } from '../features/guide/schema';
 import { StepProgress } from '../features/guide/StepProgress';
@@ -30,7 +30,7 @@ export function QuestionnairePage() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const { categoryBySlug, loading, error, retry } = useReferenceData();
-  const { session, start, setAnswers, reset } = useGuide();
+  const { session, start, setAnswers, reset, chooseContact, clearPreferredContact } = useGuide();
   const [confirmReset, setConfirmReset] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -46,7 +46,8 @@ export function QuestionnairePage() {
   const requested = Math.max(1, Number(params.get('step')) || 1) - 1;
   const step = Math.min(requested, session.furthestStep, REVIEW);
   const meta = STEPS[step];
-  usePageTitle(category ? `${meta.title} — ${category.shortName}` : 'Guided questions');
+  const title = stepTitle(step, category?.slug);
+  usePageTitle(category ? `${title} — ${category.shortName}` : 'Guided questions');
 
   useEffect(() => {
     if (requested !== step) setParams({ step: String(step + 1) }, { replace: true });
@@ -59,8 +60,8 @@ export function QuestionnairePage() {
       return;
     }
     headingRef.current?.focus();
-    announce(`Step ${step + 1} of ${STEPS.length}: ${STEPS[step].title}`);
-  }, [step, announce]);
+    announce(`Step ${step + 1} of ${STEPS.length}: ${title}`);
+  }, [step, title, announce]);
 
   const goTo = (i: number) => setParams({ step: String(i + 1) });
 
@@ -96,6 +97,11 @@ export function QuestionnairePage() {
   // Wait one tick while a new session starts so old answers never leak into this category.
   if (session.category !== slug) return null;
 
+  // Skip the suggestion only while the chosen contact still fits the answers.
+  const preferred = session.preferredContact;
+  const course = courseCodeOf(session.answers);
+  const usePreferred = !!preferred && (preferred.courses.length === 0 || (!!course && preferred.courses.includes(course)));
+
   return (
     <div className="container-narrow pt-10 pb-8 sm:pt-14">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,12 +125,46 @@ export function QuestionnairePage() {
 
       <Card className="mt-8 p-6 sm:p-9">
         <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold outline-none sm:text-[1.9rem]">
-          {meta.title}
+          {title}
         </h1>
         <p className="mt-2 text-ink-muted">{meta.intro}</p>
 
+        {preferred && (
+          <Alert
+            className="mt-6"
+            title={`Preparing a request for ${preferred.name}`}
+            action={
+              <Button size="sm" variant="secondary" onClick={clearPreferredContact}>
+                Suggest a contact for me instead
+              </Button>
+            }
+          >
+            {step === REVIEW && !usePreferred
+              ? 'This contact does not cover the course you chose, so we will suggest someone else.'
+              : 'You chose this contact in the directory.'}
+          </Alert>
+        )}
+
+        {slug === 'general' && step === 0 && (
+          <Alert tone="warning" className="mt-6" title="In danger, or need help right now?">
+            Do not wait for a reply to a message. Contact campus security or emergency services directly, or speak to someone
+            you trust right away.
+          </Alert>
+        )}
+
         {step === REVIEW ? (
-          <ReviewPanel slug={slug} onEdit={goTo} onContinue={() => navigate(`/find-help/${slug}/contacts`)} onBack={() => goTo(3)} />
+          <ReviewPanel
+            slug={slug}
+            onEdit={goTo}
+            contactChosen={usePreferred}
+            onContinue={() => {
+              if (usePreferred && preferred) {
+                chooseContact(preferred.id);
+                navigate(`/find-help/${slug}/request`);
+              } else navigate(`/find-help/${slug}/contacts`);
+            }}
+            onBack={() => goTo(3)}
+          />
         ) : (
           <StepForm
             key={`${slug}-${step}`}
@@ -144,8 +184,10 @@ export function QuestionnairePage() {
       </Card>
 
       <div className="mt-6 flex flex-col items-start justify-between gap-3 text-sm text-ink-subtle sm:flex-row sm:items-center">
-        <p className="flex items-center gap-2">
-          <Lock className="size-4" aria-hidden /> Your answers stay in this browser tab only.
+        <p className="flex items-start gap-2 sm:max-w-md">
+          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
+          What you type here stays in this browser tab. Only your category, course, issue and type of help are sent, to find a
+          contact.
         </p>
         <Button variant="quiet" size="sm" icon={<RotateCcw className="size-4" aria-hidden />} onClick={() => setConfirmReset(true)}>
           Start over
@@ -171,7 +213,7 @@ export function QuestionnairePage() {
 
 }
 
-function ReviewPanel({ slug, onEdit, onContinue, onBack }: { slug: CategorySlug; onEdit: (i: number) => void; onContinue: () => void; onBack: () => void }) {
+function ReviewPanel({ slug, onEdit, contactChosen, onContinue, onBack }: { slug: CategorySlug; onEdit: (i: number) => void; contactChosen: boolean; onContinue: () => void; onBack: () => void }) {
     const { session } = useGuide();
     const { categoryBySlug, courses } = useReferenceData();
     const category = categoryBySlug(slug);
@@ -198,8 +240,8 @@ function ReviewPanel({ slug, onEdit, onContinue, onBack }: { slug: CategorySlug;
           onBack={onBack}
           backLabel="Back"
           next={
-            <Button size="lg" onClick={onContinue} disabled={incomplete !== null} iconRight={<UserRoundSearch className="size-5" aria-hidden />}>
-              Find the right contact
+            <Button size="lg" onClick={onContinue} disabled={incomplete !== null} iconRight={contactChosen ? <FilePenLine className="size-5" aria-hidden /> : <UserRoundSearch className="size-5" aria-hidden />}>
+              {contactChosen ? 'Prepare my request' : 'Find the right contact'}
             </Button>
           }
         />

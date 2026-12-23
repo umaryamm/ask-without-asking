@@ -16,12 +16,21 @@ export interface Signature {
   classSection: string;
 }
 
+/** A contact the student picked in the directory before answering the questions. */
+export interface PreferredContact {
+  id: string;
+  name: string;
+  courses: string[];
+  categories: CategorySlug[];
+}
+
 export interface GuideSession {
   category: CategorySlug | null;
   answers: Answers;
   /** Furthest step the student has reached (0-4) — used to allow jumping back. */
   furthestStep: number;
   contactId: string | null;
+  preferredContact: PreferredContact | null;
   /** null = use the freshly generated message; set once the student edits. */
   draft: Draft | null;
   length: MessageLength;
@@ -34,6 +43,7 @@ const EMPTY: GuideSession = {
   answers: {},
   furthestStep: 0,
   contactId: null,
+  preferredContact: null,
   draft: null,
   length: 'standard',
   signature: { name: '', classSection: '' },
@@ -61,6 +71,8 @@ interface GuideApi {
   session: GuideSession;
   hasProgress: boolean;
   start: (category: CategorySlug) => void;
+  startForContact: (category: CategorySlug, contact: PreferredContact) => void;
+  clearPreferredContact: () => void;
   setAnswers: (patch: Answers, reachedStep?: number) => void;
   chooseContact: (id: string) => void;
   setDraft: (draft: Draft | null) => void;
@@ -93,8 +105,23 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       hasProgress: session.category !== null && Object.keys(session.answers).length > 0,
       start: (category) =>
         update((s) =>
-          s.category === category ? s : { ...EMPTY, category, signature: s.signature },
+          s.category === category
+            ? s
+            : {
+                ...EMPTY,
+                category,
+                signature: s.signature,
+                preferredContact: s.preferredContact?.categories.includes(category) ? s.preferredContact : null,
+              },
         ),
+      startForContact: (category, contact) =>
+        update((s) => {
+          const base = s.category === category ? s : { ...EMPTY, category, signature: s.signature };
+          // A contact who teaches one course tells us the course already.
+          const answers = contact.courses.length === 1 ? { ...base.answers, courseCode: contact.courses[0] } : base.answers;
+          return { ...base, answers, preferredContact: contact, draft: base.draft?.edited ? base.draft : null };
+        }),
+      clearPreferredContact: () => update((s) => ({ ...s, preferredContact: null })),
       setAnswers: (patch, reachedStep) =>
         update((s) => ({
           ...s,

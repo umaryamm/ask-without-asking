@@ -1,6 +1,6 @@
-import { Funnel, Search, SearchX, X } from 'lucide-react';
+import { Funnel, PenLine, Search, SearchX, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ContactCard } from '../components/contacts/ContactCard';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Alert } from '../components/ui/Alert';
@@ -9,16 +9,19 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { inputClasses } from '../components/ui/Field';
 import { Skeleton } from '../components/ui/Spinner';
+import { useGuide } from '../features/guide/GuideContext';
 import { api } from '../lib/api';
 import { cn } from '../lib/cn';
 import { useReferenceData } from '../lib/ReferenceData';
-import { ROLE_OPTIONS, type CategorySlug, type ContactRole } from '../lib/types';
+import { ROLE_OPTIONS, type CategorySlug, type Contact, type ContactRole } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
 
 /** Filters live in the URL, so results survive refresh and can be shared. */
 export function DirectoryPage() {
   const [params, setParams] = useSearchParams();
   const { categories } = useReferenceData();
+  const { startForContact } = useGuide();
+  const navigate = useNavigate();
   const q = params.get('q') ?? '';
   const category = (params.get('category') as CategorySlug | null) ?? undefined;
   const department = params.get('department') ?? undefined;
@@ -48,6 +51,13 @@ export function DirectoryPage() {
   const departments = useAsync((signal) => api.departments(signal), []);
   const results = useAsync((signal) => api.contacts({ q: q || undefined, category, department, role }, signal), [q, category, department, role]);
   const activeFilters = [q, category, department, role].filter(Boolean).length;
+
+  /** Uses the category being browsed when the contact covers it, otherwise their main one. */
+  const prepareFor = (c: Contact) => {
+    const slug = category && c.categories.includes(category) ? category : c.categories[0];
+    startForContact(slug, { id: c.id, name: c.name, courses: c.courses, categories: c.categories });
+    navigate(`/find-help/${slug}?step=1`);
+  };
 
   const clearAll = () => {
     setText('');
@@ -163,7 +173,20 @@ export function DirectoryPage() {
           <ul className={cn('grid gap-5 sm:grid-cols-2 lg:grid-cols-3', results.loading && 'opacity-60 transition-opacity')}>
             {results.data?.map((c) => (
               <li key={c.id}>
-                <ContactCard contact={c} />
+                <ContactCard
+                  contact={c}
+                  footer={
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      icon={<PenLine className="size-4" aria-hidden />}
+                      aria-label={`Prepare a request for ${c.name}`}
+                      onClick={() => prepareFor(c)}
+                    >
+                      Prepare a request
+                    </Button>
+                  }
+                />
               </li>
             ))}
           </ul>

@@ -371,7 +371,7 @@ export const faqs: Faq[] = [
     order: 4,
     question: 'Is my information shared with anyone?',
     answer:
-      'No. What you type stays in your browser. To suggest contacts, the app only sends the category, course code and the type of issue you picked — never your description, name or message. Your draft is kept in this browser tab only and is cleared when you close it or choose “Start over”.',
+      'Your description, name and message stay in your browser. To suggest contacts, the app sends only the category, course code, type of issue and kind of help you picked. If you search the directory, your search words are sent to find matches. Your draft is kept in this browser tab only and is cleared when you close it or choose “Start over”.',
   },
   {
     id: 'sends-emails',

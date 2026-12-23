@@ -115,7 +115,7 @@ function DescribePanel({ onChoose, onSwitch }: { onChoose: (s: CategorySlug) => 
         What is going on?
       </label>
       <p id="describe-hint" className="mt-1 text-sm text-ink-subtle">
-        Plain words are perfect. This is matched on your device and is not saved or sent anywhere.
+        Plain words are perfect, in English or simple Roman Urdu. This is matched on your device and is not saved or sent anywhere.
       </p>
       <textarea
         id="describe"

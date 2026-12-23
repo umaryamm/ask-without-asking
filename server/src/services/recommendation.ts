@@ -74,6 +74,17 @@ const ROLE_PREFERENCES: Record<string, Partial<Record<ContactRole, number>>> = {
   'admin:fees': { 'finance-office': 16 },
 };
 
+/** Plain-language reasons: what the contact does, not how the directory is organised. */
+const CATEGORY_REASONS: Partial<Record<CategorySlug, string>> = {
+  coursework: 'Helps students with coursework and assignments',
+  attendance: 'Helps with attendance and academic issues',
+  lab: 'Helps students with lab problems',
+  technical: 'Helps with technical and IT problems',
+  admin: 'Helps with registration, documents and fees',
+  exams: 'Helps with exams and assessments',
+  general: 'Helps students with general support',
+};
+
 const CATEGORY_SCORE = 40;
 const COURSE_SCORE = 30;
 const ISSUE_SCORE = 20;
@@ -117,11 +128,11 @@ export function scoreContact(
 
   const reasons: string[] = [];
   let score = CATEGORY_SCORE;
-  reasons.push(ctx.category ? `Listed under ${ctx.category.name}` : 'Handles this kind of request');
+  reasons.push(CATEGORY_REASONS[input.category] ?? 'Handles this kind of request');
 
   if (isCourseSpecific && ctx.course) {
     score += COURSE_SCORE;
-    reasons.push(`Listed for ${ctx.course.code} ${ctx.course.title}`);
+    reasons.push(`Covers your course, ${ctx.course.code} ${ctx.course.title}`);
   }
 
   const issue = ctx.category?.issueTypes.find((i) => i.value === input.issueType);
