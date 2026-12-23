@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Course, HelpCategory } from '../../../lib/types';
-import { buildRequest } from '../requestBuilder';
+import { asObject, buildRequest } from '../requestBuilder';
 
 const courses: Course[] = [
   { code: 'CS-250', title: 'Data Structures & Algorithms', department: 'Computing', hasLab: true, isSample: true },
@@ -13,6 +13,18 @@ const coursework = cat('coursework', [{ value: 'understanding-concept', label: '
 const lab = cat('lab', [{ value: 'equipment', label: 'Equipment or hardware', phrase: '' }]);
 const technical = cat('technical', [{ value: 'portal-access', label: 'Student portal or account access', phrase: '' }]);
 const noSig = { name: '', classSection: '' };
+
+describe('asObject', () => {
+  it.each([
+    ['Oscilloscope at bench 4', 'the oscilloscope at bench 4'],
+    ['the oscilloscope at bench 4', 'the oscilloscope at bench 4'],
+    ['My breadboard', 'my breadboard'],
+    ['MATLAB on PC-12', 'MATLAB on PC-12'],
+    ['Arduino kit', 'Arduino kit'],
+    ['Workstation 5', 'workstation 5'],
+    ['PC-12', 'PC-12'],
+  ])('%s → %s', (typed, expected) => expect(asObject(typed)).toBe(expected));
+});
 
 describe('buildRequest', () => {
   it('reflects the student’s actual coursework answers', () => {

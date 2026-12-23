@@ -26,10 +26,8 @@ export interface DataStore {
   countRequestLogs(): Promise<number>;
 }
 
-/** Shared, readable text search used by both stores. */
-export function matchesQuery(contact: Contact, q: string): boolean {
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const haystack = [
+const searchText = (contact: Contact) =>
+  [
     contact.name,
     contact.roleLabel,
     contact.department,
@@ -41,7 +39,23 @@ export function matchesQuery(contact: Contact, q: string): boolean {
   ]
     .join(' ')
     .toLowerCase();
-  return terms.every((t) => haystack.includes(t));
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Shared, readable text search used by both stores. Whole words win, so "fee"
+ * finds "fee" and "fees" but not "feedback". If no contact has the whole word,
+ * word beginnings count, so results still appear while the student is typing.
+ */
+export function searchContacts(contacts: Contact[], q?: string): Contact[] {
+  const terms = (q ?? '').toLowerCase().split(/\s+/).filter(Boolean).map(escapeRegex);
+  if (!terms.length) return contacts;
+  const find = (end: string) => {
+    const patterns = terms.map((t) => new RegExp(`(?<![a-z0-9])${t}${end}`));
+    return contacts.filter((c) => patterns.every((p) => p.test(searchText(c))));
+  };
+  const whole = find('s?(?![a-z0-9])');
+  return whole.length ? whole : find('');
 }
 
 export function sortContacts(a: Contact, b: Contact): number {

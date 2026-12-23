@@ -111,7 +111,7 @@ export function QuestionField({ question: q, register, watch, errors, category, 
               <label
                 key={o.value}
                 className={cn(
-                  'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 py-2 text-[0.95rem] font-medium text-ink transition-all',
+                  'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-lg border border-line-strong bg-surface px-4 py-2 text-[0.95rem] font-medium text-ink transition-all',
                   'hover:border-primary-200',
                   'has-[:checked]:border-primary-600 has-[:checked]:bg-primary-50 has-[:checked]:text-primary-900',
                   'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-500',
@@ -120,7 +120,7 @@ export function QuestionField({ question: q, register, watch, errors, category, 
                 <input type="checkbox" value={o.value} {...register(q.id)} className="peer sr-only" />
                 <span
                   aria-hidden
-                  className="grid size-5 shrink-0 place-items-center rounded-md border-2 border-line-strong text-transparent transition-colors peer-checked:border-primary-700 peer-checked:bg-primary-700 peer-checked:text-white"
+                  className="grid size-5 shrink-0 place-items-center rounded-[5px] border-2 border-line-strong text-transparent transition-colors peer-checked:border-primary-700 peer-checked:bg-primary-700 peer-checked:text-white"
                 >
                   <Check className="size-3" strokeWidth={3.5} />
                 </span>

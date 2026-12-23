@@ -14,14 +14,20 @@ export function Layout() {
   const first = useRef(true);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    const isFirst = first.current;
+    first.current = false;
     if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
-      return;
+      // The page may still be loading, so wait (up to 5 seconds) for the section to appear.
+      const id = hash.slice(1);
+      const deadline = Date.now() + 5000;
+      const timer = setInterval(() => {
+        const target = document.getElementById(id);
+        target?.scrollIntoView();
+        if (target || Date.now() > deadline) clearInterval(timer);
+      }, 50);
+      return () => clearInterval(timer);
     }
+    if (isFirst) return;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [pathname, hash]);

@@ -40,6 +40,12 @@ describe('REST API (demo mode)', () => {
     expect(search.body.data[0].id).toBe('it-help-desk');
     const transcript = await request(app).get('/api/contacts').query({ q: 'transcript' });
     expect(transcript.body.data.map((c: { id: string }) => c.id)).toContain('academic-office');
+    const fee = await request(app).get('/api/contacts').query({ q: 'fee' });
+    const text = (c: object) => JSON.stringify(c).toLowerCase();
+    expect(fee.body.data.length).toBeGreaterThan(0);
+    for (const c of fee.body.data) expect(text(c)).toMatch(/\bfees?\b/); // not just "feedback"
+    const typing = await request(app).get('/api/contacts').query({ q: 'transc' });
+    expect(typing.body.meta.count).toBeGreaterThan(0);
     const none = await request(app).get('/api/contacts').query({ q: 'zzzz-nothing' });
     expect(none.body.data).toEqual([]);
   });

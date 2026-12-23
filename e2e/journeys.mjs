@@ -140,6 +140,11 @@ const J2 = async (page) => {
   assert(await page.getByText('Prepared — not sent').isVisible(), 'not-sent status visible');
   assert(await page.getByText(/2 gaps to fill in/).isVisible(), 'placeholders flagged');
 
+  // Copying with gaps left asks first
+  await page.getByRole('button', { name: 'Copy message' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Fill in the gaps' }).click();
+  await page.waitForFunction(() => document.activeElement?.id === 'sig-name');
+
   // Sign-off fills placeholders
   await page.getByLabel('Your name').fill('Test Student');
   await page.getByLabel('Class and section').fill('BSCS-14 A');
@@ -264,6 +269,103 @@ const J6 = async (page) => {
   await page.waitForURL('**step=1');
 };
 
+// Fixes for the problems first found in the prototype
+const J7 = async (page) => {
+  // A contact chosen in the directory is kept
+  await page.goto(`${BASE}/directory?q=wifi`);
+  const button = page.getByRole('button', { name: /^Prepare a request for/ }).first();
+  const name = (await button.getAttribute('aria-label')).replace('Prepare a request for ', '');
+  await button.click();
+  await page.getByText(`Preparing a request for ${name}`).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'What is not working?' }).waitFor();
+  await page.getByText('Campus Wi-Fi or network').click();
+  await page.getByLabel(/What system or software/).fill('Campus Wi-Fi');
+  await cont(page);
+  await page.getByLabel(/What exactly happens/).fill('It connects but no websites load');
+  await page.getByRole('group', { name: /error message/ }).getByText('No').click();
+  await cont(page);
+  await cont(page);
+  await page.getByText('Fix the problem for me').click();
+  await cont(page);
+  await page.getByRole('button', { name: 'Prepare my request' }).click();
+  await page.waitForURL('**/find-help/technical/request');
+  await page.getByText(name).first().waitFor();
+
+  // A course contact is dropped when the student picks another course
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto(`${BASE}/directory?q=CS-250&category=coursework`);
+  await page.getByRole('button', { name: /^Prepare a request for/ }).first().click();
+  const course = page.getByLabel(/Which course is this regarding/);
+  assert((await course.inputValue()) === 'CS-250', 'course filled in from the contact');
+  await course.selectOption('CS-212');
+  await page.getByText('Understanding a concept or topic').click();
+  await cont(page);
+  await page.getByLabel(/What part are you struggling with/).fill('Question 3 recursion part');
+  await cont(page);
+  await cont(page);
+  await page.getByLabel(/deadline coming up/).fill('2027-01-08');
+  await page.getByText(/You chose Friday,? 8 January 2027/).waitFor();
+  await page.getByText('An explanation or clarification').click();
+  await cont(page);
+  await page.getByText('does not cover the course you chose').waitFor();
+  await page.getByRole('button', { name: 'Find the right contact' }).click();
+  await page.getByText('Best first contact').waitFor();
+
+  // Urgent help on the support category
+  await page.goto(`${BASE}/find-help/general?step=1`);
+  await page.getByText('In danger, or need help right now?').waitFor();
+
+  // Roman Urdu
+  await page.goto(`${BASE}/find-help/not-sure`);
+  await page.getByLabel('What is going on?').fill('meri hazri ghalat lagi hai');
+  await page.getByRole('button', { name: 'Suggest a category' }).click();
+  await page.getByRole('button', { name: /Continue with Attendance/ }).waitFor();
+
+  // Privacy facts are readable on a phone
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(`${BASE}/about#privacy`);
+  await page.locator('dt', { hasText: 'Sent anywhere?' }).first().waitFor(); // visible as cards, not a cut-off table
+};
+
+// Fixes for the problems found only on the website
+const J8 = async (page) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${BASE}/directory?q=zzzz`);
+  const help = page.getByText(/Try a shorter or different word/);
+  await help.waitFor();
+  const box = await help.boundingBox();
+  assert(box.y + box.height <= 800, `no-match help is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
+  await page.goto(`${BASE}/about#privacy`);
+  await page.waitForFunction(() => { const t = document.getElementById('privacy')?.getBoundingClientRect().top; return t !== undefined && t >= 60 && t < 300; });
+  await page.goto(`${BASE}/find-help?category=lab`);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel(/Which lab or course/).selectOption('EE-221');
+  await page.getByText('Equipment or hardware').click();
+  await cont(page);
+  await page.getByLabel(/Which equipment/).fill('Oscilloscope at bench 4');
+  await page.getByLabel('What is happening?').fill('Channel 2 shows no signal');
+  await page.getByRole('group', { name: /stop you from completing/ }).getByText('Yes').click();
+  await cont(page);
+  await cont(page);
+  assert((await page.getByText('Optional.', { exact: true }).count()) === 0, 'Optional is said once');
+  await page.getByText('Get the equipment or software fixed').click();
+  await cont(page);
+  await page.getByRole('button', { name: 'Find the right contact' }).click();
+  await page.getByRole('button', { name: 'Prepare my request' }).click();
+  const body = page.getByLabel('Message', { exact: true });
+  assert((await body.inputValue()).includes('a problem with the oscilloscope at bench 4.'), 'equipment reads naturally');
+  const hidden = await body.evaluate((el) => el.scrollHeight - el.clientHeight);
+  assert(hidden <= 1, `whole message visible (${hidden}px hidden)`);
+  await page.getByLabel('Your name').fill('Test Student');
+  await page.getByLabel('Class and section').fill('BSCS-14 A');
+  await page.getByRole('button', { name: 'Copy message' }).click();
+  await page.getByRole('button', { name: 'Message copied' }).waitFor();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(`${BASE}/find-help/not-sure`);
+  await page.getByLabel('What is going on?').waitFor();
+  assert(!(await page.getByText(/Ctrl \+ Enter/).isVisible()), 'no keyboard tip on phones');
+};
+
 const ROBUSTNESS = async (page) => {
   // Deep links without answers show helpful states instead of blank screens
   await page.goto(`${BASE}/find-help/lab/contacts`);
@@ -347,6 +449,8 @@ await journey('J3 Lab issue → TA recommendation → request', J3, browser);
 await journey('J4 Technical issue → IT support → mailto', J4, browser);
 await journey('J5 Directory search, filters, empty state', J5, browser);
 await journey('J6 Validation error → back → edit → progress kept', J6, browser);
+await journey('J7 Prototype problems fixed', J7, browser);
+await journey('J8 Website problems fixed', J8, browser);
 await journey('Robustness: missing data, 404, network failure', ROBUSTNESS, browser, { allowNetworkErrors: true });
 await journey('Keyboard: skip link, radio arrows, Enter, text size', KEYBOARD, browser);
 const problems = await responsive(browser);

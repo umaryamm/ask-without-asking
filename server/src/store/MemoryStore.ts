@@ -1,7 +1,7 @@
 import { categories as seedCategories } from '../data/categories.js';
 import { contacts as seedContacts, courses as seedCourses, faqs as seedFaqs } from '../data/directory.js';
 import type { CategorySlug, ContactFilter, RequestLogInput } from '../domain/types.js';
-import { matchesQuery, sortContacts, type DataStore } from './DataStore.js';
+import { searchContacts, sortContacts, type DataStore } from './DataStore.js';
 
 /** Demo mode: the sample data held in memory. Request logs are lost on restart. */
 export class MemoryStore implements DataStore {
@@ -24,13 +24,12 @@ export class MemoryStore implements DataStore {
   }
 
   async listContacts(filter: ContactFilter = {}) {
-    return seedContacts
+    const matches = seedContacts
       .filter((c) => !filter.category || c.categories.includes(filter.category))
       .filter((c) => !filter.department || c.department === filter.department)
       .filter((c) => !filter.role || c.role === filter.role)
-      .filter((c) => !filter.course || c.courses.includes(filter.course))
-      .filter((c) => !filter.q || matchesQuery(c, filter.q))
-      .sort(sortContacts);
+      .filter((c) => !filter.course || c.courses.includes(filter.course));
+    return [...searchContacts(matches, filter.q)].sort(sortContacts);
   }
 
   async getContact(id: string) {

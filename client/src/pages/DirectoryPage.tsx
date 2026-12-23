@@ -65,17 +65,12 @@ export function DirectoryPage() {
   };
 
   return (
-    <div className="container-page pt-12 sm:pt-16">
+    <div className="container-page pt-8">
       <PageHeader eyebrow="Help directory" title="Find the right person or office">
         Search by course, office or problem — for example “wifi”, “CS-250” or “transcript”.
       </PageHeader>
 
-      <Alert tone="info" className="mt-8 max-w-3xl" title="This directory contains sample entries">
-        Contacts are labelled <strong>Demo contact</strong> or <strong>Information pending verification</strong>. They show how
-        the app works and are not real staff. Always confirm details through official university channels.
-      </Alert>
-
-      <div className="mt-8 rounded-xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+      <div className="mt-6 rounded-xl border border-line bg-surface p-4 shadow-xs sm:p-5">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div>
             <label htmlFor="dir-q" className="text-sm font-semibold">Search</label>
@@ -138,7 +133,7 @@ export function DirectoryPage() {
         </fieldset>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-muted" aria-live="polite" aria-atomic="true">
           {results.loading ? 'Searching…' : results.data ? `${results.data.length} ${results.data.length === 1 ? 'contact' : 'contacts'} found` : ''}
         </p>
@@ -148,6 +143,14 @@ export function DirectoryPage() {
           </Button>
         )}
       </div>
+
+      {/* Below the filters, and only with results, so a "no match" message is visible without scrolling. */}
+      {!!results.data?.length && (
+        <Alert tone="info" className="mt-4 max-w-3xl" title="This directory contains sample entries">
+          Contacts are labelled <strong>Demo contact</strong> or <strong>Information pending verification</strong>. They show how
+          the app works and are not real staff. Always confirm details through official university channels.
+        </Alert>
+      )}
 
       <div className="mt-4">
         {results.error ? (

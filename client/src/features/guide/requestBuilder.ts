@@ -117,6 +117,20 @@ function courseText(answers: Answers, courses: Course[]): { name: string; code?:
 /** "the assignment" → "Assignment 2 — Linked lists" when the student named it. */
 const named = (value: string, fallback: string) => (value ? stripEnd(value) : fallback);
 
+/** Software names keep their capital; other words are lower-cased mid-sentence. */
+const PRODUCT = /^(arduino|proteus|multisim|matlab|quartus|modelsim|keil|vivado|windows|python|excel)\b/i;
+
+/** "Oscilloscope at bench 4" → "the oscilloscope at bench 4", so it reads naturally after "a problem with". */
+export function asObject(value: string): string {
+  const v = stripEnd(value);
+  if (!v || PRODUCT.test(v)) return v;
+  const lower = lowerFirst(v);
+  const hasArticle = /^(the|a|an|my|our|this|that|these|those|one|some|two|both|all|your)\b/i.test(v);
+  const isNameOrNumbered = lower === v && /^[A-Z0-9]/.test(v); // "PC-12"
+  const numbered = /^[a-z]+ \d+\b/i.test(v); // "workstation 5"
+  return hasArticle || isNameOrNumbered || numbered ? lower : `the ${lower}`;
+}
+
 // ---------------------------------------------------------------- problem statements
 
 function problemStatement(category: CategorySlug, c: Ctx): string {
@@ -163,7 +177,7 @@ function problemStatement(category: CategorySlug, c: Ctx): string {
       const where = c.courseName ? ` of the ${c.courseName} lab` : '';
       switch (c.issueType) {
         case 'equipment':
-          return `During ${task}${where}, I am facing a problem with ${equipment ? stripEnd(equipment) : 'the lab equipment'}.`;
+          return `During ${task}${where}, I am facing a problem with ${equipment ? asObject(equipment) : 'the lab equipment'}.`;
         case 'lab-software':
           return `During ${task}${where}, I am facing a problem with ${equipment ? stripEnd(equipment) : 'the lab software'}.`;
         case 'experiment':

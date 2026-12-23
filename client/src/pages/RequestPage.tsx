@@ -1,7 +1,7 @@
 import {
   ArrowLeft, Check, CircleCheck, ClipboardList, Copy, Hand, Mail, PenLine, RefreshCw, RotateCcw, ShieldCheck, TriangleAlert, Undo2,
 } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { VerificationBadge } from '../components/contacts/VerificationBadge';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -14,7 +14,6 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { inputClasses } from '../components/ui/Field';
 import { useAnnounce } from '../components/ui/LiveRegion';
 import { Skeleton } from '../components/ui/Spinner';
-import { Toast } from '../components/ui/Toast';
 import { useGuide, type MessageLength } from '../features/guide/GuideContext';
 import { buildRequest } from '../features/guide/requestBuilder';
 import { isComplete } from '../features/guide/schema';
@@ -36,13 +35,12 @@ export function RequestPage() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const [status, setStatus] = useState<Status>('prepared');
-  const [toast, setToast] = useState<string | null>(null);
+  const [justCopied, setJustCopied] = useState<'message' | 'subject' | null>(null);
   const [confirm, setConfirm] = useState<null | { kind: 'regenerate' | 'length' | 'reset'; length?: MessageLength }>(null);
   const [shareUsage, setShareUsage] = useState(false);
   const [confirmGaps, setConfirmGaps] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [copyFailed, setCopyFailed] = useState(false);
-  const clearToast = useCallback(() => setToast(null), []);
   const logged = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -77,6 +75,28 @@ export function RequestPage() {
   const canEmailDirectly = contact?.verificationStatus === 'verified' && !!contact.email;
   const mailto = buildMailto(subject, body, canEmailDirectly ? contact?.email : undefined);
 
+  // The box grows to fit, so the sign-off at the end is never hidden.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const box = bodyRef.current;
+      if (!box) return;
+      const y = window.scrollY;
+      box.style.height = 'auto';
+      box.style.height = `${box.scrollHeight + 2}px`;
+      window.scrollTo(0, y);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [body, contact]);
+
+  // The buttons themselves confirm the copy, so nothing covers the message.
+  useEffect(() => {
+    if (!justCopied) return;
+    const t = setTimeout(() => setJustCopied(null), 2600);
+    return () => clearTimeout(t);
+  }, [justCopied]);
+
   const onEdit = (patch: { subject?: string; body?: string }) => {
     setDraft({ subject, body, ...patch, edited: true });
     setStatus('prepared');
@@ -100,7 +120,7 @@ export function RequestPage() {
     setCopyFailed(!ok);
     if (ok) {
       const msg = what === 'message' ? 'Message copied. Paste it wherever you want to send it.' : 'Subject copied.';
-      setToast(what === 'message' ? 'Message copied' : 'Subject copied');
+      setJustCopied(what);
       announce(msg);
       if (what === 'message') setStatus('copied');
       logUsageOnce();
@@ -247,7 +267,7 @@ export function RequestPage() {
                   onChange={(e) => onEdit({ body: e.target.value })}
                   rows={18}
                   aria-describedby="control-note"
-                  className={cn(inputClasses(), 'mt-2 min-h-[26rem] resize-y font-sans text-[0.98rem] leading-[1.7]')}
+                  className={cn(inputClasses(), 'mt-2 min-h-[26rem] resize-none overflow-hidden font-sans text-[0.98rem] leading-[1.7]')}
                 />
               </div>
               <p id="control-note" className="flex items-start gap-2 text-sm text-ink-muted">
@@ -331,8 +351,8 @@ export function RequestPage() {
               )}
 
               <div className="mt-5 space-y-2.5">
-                <Button size="lg" className="w-full" icon={<Copy className="size-5" aria-hidden />} onClick={() => (placeholders.length > 0 ? setConfirmGaps(true) : copy('message'))}>
-                  Copy message
+                <Button size="lg" className="w-full" icon={justCopied === 'message' ? <Check className="size-5" aria-hidden /> : <Copy className="size-5" aria-hidden />} onClick={() => (placeholders.length > 0 ? setConfirmGaps(true) : copy('message'))}>
+                  {justCopied === 'message' ? 'Message copied' : 'Copy message'}
                 </Button>
                 <a
                   href={mailto}
@@ -347,7 +367,7 @@ export function RequestPage() {
                   {canEmailDirectly ? `Open email to ${contact.roleLabel}` : 'Open in my email app'}
                 </a>
                 <Button variant="ghost" className="w-full" icon={<Copy className="size-4" aria-hidden />} onClick={() => copy('subject')}>
-                  Copy subject only
+                  {justCopied === 'subject' ? 'Subject copied' : 'Copy subject only'}
                 </Button>
               </div>
               {copyFailed && (
@@ -388,8 +408,6 @@ export function RequestPage() {
           </div>
         </div>
       )}
-
-      <Toast message={toast} onDone={clearToast} />
 
       <ConfirmDialog
         open={confirmGaps}

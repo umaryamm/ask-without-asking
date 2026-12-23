@@ -137,7 +137,8 @@ function DescribePanel({ onChoose, onSwitch }: { onChoose: (s: CategorySlug) => 
         </p>
       )}
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-xs text-ink-subtle">Tip: press Ctrl + Enter to suggest</span>
+        {/* Phones have no Ctrl key, so the tip only shows on wider screens. */}
+        <span className="text-xs text-ink-subtle max-sm:hidden">Tip: press Ctrl + Enter to suggest</span>
         <Button onClick={suggest} icon={<Sparkles className="size-4" aria-hidden />}>
           Suggest a category
         </Button>

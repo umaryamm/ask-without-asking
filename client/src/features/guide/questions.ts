@@ -153,7 +153,7 @@ const QUESTIONS: Record<CategorySlug, Question[]> = {
     },
     {
       id: 'deadline', step: 'help', type: 'date', label: 'Is there a deadline coming up?',
-      hint: 'Optional. We will mention it politely so they can plan.',
+      hint: 'We will mention it politely so they can plan.',
     },
   ],
 
@@ -238,7 +238,7 @@ const QUESTIONS: Record<CategorySlug, Question[]> = {
         support('information', 'Information on what to do next'),
       ],
     },
-    { id: 'deadline', step: 'help', type: 'date', label: 'When is the lab task or report due?', hint: 'Optional.' },
+    { id: 'deadline', step: 'help', type: 'date', label: 'When is the lab task or report due?' },
   ],
 
   technical: [
@@ -292,12 +292,12 @@ const QUESTIONS: Record<CategorySlug, Question[]> = {
     },
     {
       id: 'courseCode', step: 'context', type: 'course', label: 'Is a specific course involved?',
-      hint: 'Optional — skip if not.', showIf: is('issueType', 'registration', 'scheduling'),
+      hint: 'Skip this if not.', showIf: is('issueType', 'registration', 'scheduling'),
     },
     {
       id: 'officeGuess', step: 'context', type: 'text', maxLength: 80,
       label: 'Which department or office do you think might be involved?',
-      hint: 'Optional — it is completely fine not to know.', placeholder: 'e.g. Academic office, accounts',
+      hint: 'It is completely fine not to know.', placeholder: 'e.g. Academic office, accounts',
     },
     {
       id: 'details', step: 'details', type: 'textarea', required: true, maxLength: 600,
@@ -305,7 +305,7 @@ const QUESTIONS: Record<CategorySlug, Question[]> = {
       hint: 'Leave out ID numbers here — you can add them to the final message yourself if the office needs them.',
       placeholder: 'e.g. I need a bonafide letter for an internship application',
     },
-    { id: 'deadline', step: 'details', type: 'date', label: 'Do you need it by a certain date?', hint: 'Optional.' },
+    { id: 'deadline', step: 'details', type: 'date', label: 'Do you need it by a certain date?' },
     triedQuestion([
       { value: 'checked-website', label: 'Checked the website or notice board' },
       triedCommon.askedClassmates,
@@ -335,7 +335,7 @@ const QUESTIONS: Record<CategorySlug, Question[]> = {
       showIf: is('issueType', 'exam-schedule', 'accommodation'),
     },
     { id: 'assessment', step: 'details', type: 'text', maxLength: 60, label: 'Which assessment?', placeholder: 'e.g. Midterm, Quiz 3' },
-    { id: 'examDate', step: 'details', type: 'date', label: 'When is or was it?', hint: 'Optional.' },
+    { id: 'examDate', step: 'details', type: 'date', label: 'When is or was it?' },
     {
       id: 'details', step: 'details', type: 'textarea', required: true, maxLength: 600, label: 'What is the situation?',
       placeholder: 'e.g. My Linear Algebra and DSA midterms are both scheduled for Monday at 9:00',

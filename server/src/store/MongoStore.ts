@@ -1,6 +1,6 @@
 import type { CategorySlug, Contact, ContactFilter, RequestLogInput } from '../domain/types.js';
 import { ContactModel, CourseModel, FaqModel, HelpCategoryModel, RequestLogModel } from '../models/index.js';
-import { matchesQuery, sortContacts, type DataStore } from './DataStore.js';
+import { searchContacts, sortContacts, type DataStore } from './DataStore.js';
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -36,7 +36,7 @@ export class MongoStore implements DataStore {
     const docs = await ContactModel.find(query);
     const contacts: Contact[] = docs.map((d) => d.toJSON());
     // Free-text matching is done the same way in both modes so results are consistent.
-    return contacts.filter((c) => !filter.q || matchesQuery(c, filter.q)).sort(sortContacts);
+    return [...searchContacts(contacts, filter.q)].sort(sortContacts);
   }
 
   async getContact(id: string) {
