@@ -40,7 +40,7 @@ export const categories: HelpCategory[] = [
       'sick', 'missed class', 'missed classes', 'section', 'warning', 'probation', 'gpa', 'cgpa',
       'academic standing', 'clash', 'emergency',
       // Roman Urdu
-      'hazri', 'haazri', 'haziri', 'ghair hazir', 'gair hazir', 'chutti', 'chhutti', 'bimar', 'beemar',
+      'hazri', 'haazri', 'haziri', 'ghair hazir', 'gair hazir', 'chutti', 'chhutti', 'bimar', 'beemar', 'class miss', 'classes miss',
     ],
     issueTypes: [
       { value: 'attendance-record', label: 'My attendance record looks wrong', phrase: 'an attendance record' },
@@ -86,7 +86,7 @@ export const categories: HelpCategory[] = [
       'outlook', 'software', 'license', 'licence', 'install', 'error', 'crash', 'network', 'vpn', 'cms',
       'reset', 'locked out', 'not loading', 'website',
       // Roman Urdu
-      'net nahi', 'khul nahi', 'nahi khul',
+      'net nahi', 'khul nahi', 'nahi khul', 'laptop',
     ],
     issueTypes: [
       { value: 'portal-access', label: 'Student portal or account access', phrase: 'student portal access' },
@@ -155,7 +155,7 @@ export const categories: HelpCategory[] = [
       'mess', 'transport', 'wellbeing', 'well-being', 'mental', 'personal', 'family', 'homesick', 'advice',
       'guidance', 'club', 'society', 'accommodation', 'lonely', 'struggling', 'facility', 'facilities',
       // Roman Urdu
-      'pareshan', 'pareshani', 'udaas', 'akela', 'akeli', 'tanhai', 'zehni', 'mashwara',
+      'pareshan', 'pareshani', 'udaas', 'akela', 'akeli', 'tanhai', 'zehni', 'mashwara', 'depression', 'depressed', 'counsellor', 'counselor',
     ],
     issueTypes: [
       { value: 'wellbeing', label: 'Stress, wellbeing or a personal difficulty', phrase: 'wellbeing' },

@@ -321,6 +321,11 @@ const J7 = async (page) => {
   await page.getByRole('button', { name: 'Suggest a category' }).click();
   await page.getByRole('button', { name: /Continue with Attendance/ }).waitFor();
 
+  // A common spelling mistake
+  await page.getByLabel('What is going on?').fill('meri attendence kam hai');
+  await page.getByRole('button', { name: 'Suggest a category' }).click();
+  await page.locator('mark', { hasText: 'attendance' }).waitFor();
+
   // Privacy facts are readable on a phone
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(`${BASE}/about#privacy`);

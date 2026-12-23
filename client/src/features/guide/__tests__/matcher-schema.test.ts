@@ -10,6 +10,7 @@ const mk = (slug: HelpCategory['slug'], keywords: string[], order: number): Help
 const cats = [
   mk('lab', ['lab', 'oscilloscope', 'lab report'], 3),
   mk('technical', ['wifi', 'wi-fi', 'login', 'log in'], 4),
+  mk('attendance', ['attendance', 'absent'], 2),
   mk('exams', ['exam', 'midterm'], 6),
   mk('not-sure', [], 8),
 ];
@@ -25,6 +26,16 @@ describe('matchCategories', () => {
   });
   it('matches whole words only', () => {
     expect(matchCategories('my label printer', cats)).toEqual([]);
+  });
+  it('allows small spelling mistakes in longer words', () => {
+    for (const text of ['meri attendence kam hai', 'my atendance is wrong', 'attandance']) {
+      expect(matchCategories(text, cats)[0]).toMatchObject({ category: { slug: 'attendance' }, matched: ['attendance'] });
+    }
+    expect(matchCategories('osciloscope', cats)[0].category.slug).toBe('lab');
+  });
+  it('does not stretch short or different words', () => {
+    expect(matchCategories('my cab was late', cats)).toEqual([]); // not "lab"
+    expect(matchCategories('attending a wedding', cats)).toEqual([]);
   });
   it('returns nothing for empty or unrelated text', () => {
     expect(matchCategories('', cats)).toEqual([]);
